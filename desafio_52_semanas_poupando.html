@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Desafio 52 Semanas Poupando</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0f1e;
+    --bg-deep: #060a15;
+    --panel: #121b32;
+    --card: #17223e;
+    --card-hover: #1c2a4a;
+    --border: rgba(232,169,77,0.14);
+    --border-soft: rgba(255,255,255,0.07);
+    --gold: #e8a94d;
+    --gold-soft: rgba(232,169,77,0.16);
+    --teal: #34d6c4;
+    --teal-soft: rgba(52,214,196,0.14);
+    --text: #f4efe4;
+    --text-muted: #93a0bd;
+    --danger: #e8687f;
+    --radius: 16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(232,169,77,0.10), transparent 60%),
+      radial-gradient(ellipse 900px 600px at 100% 0%, rgba(52,214,196,0.08), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    padding:0 0 60px 0;
+  }
+  .wrap{ max-width:880px; margin:0 auto; padding:0 18px; }
+
+  /* HERO */
+  .hero{
+    position:relative;
+    padding:38px 18px 0;
+    overflow:hidden;
+    background:linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 100%);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .hero-inner{ max-width:880px; margin:0 auto; position:relative; z-index:2; }
+  .eyebrow{
+    font-family:'Sora',sans-serif;
+    font-weight:700; font-size:0.78rem; letter-spacing:0.16em; text-transform:uppercase;
+    color:var(--teal); margin:0 0 10px;
+  }
+  h1{
+    font-family:'Sora',sans-serif; font-weight:800;
+    font-size:clamp(1.9rem, 6vw, 2.7rem);
+    line-height:1.08; margin:0 0 12px; letter-spacing:-0.01em;
+  }
+  h1 span{ color:var(--gold); }
+  .hero-sub{ color:var(--text-muted); font-size:1.02rem; max-width:60ch; line-height:1.55; margin:0 0 26px; }
+  .islands-svg{ position:absolute; right:-40px; top:10px; opacity:0.5; z-index:1; }
+
+  /* TAB NAV */
+  .tabnav{ display:flex; gap:6px; position:relative; z-index:2; overflow-x:auto; }
+  .tabbtn{
+    font-family:'Sora',sans-serif; font-weight:700; font-size:0.98rem;
+    background:transparent; border:none; color:var(--text-muted); cursor:pointer;
+    padding:12px 18px; border-radius:10px 10px 0 0; white-space:nowrap;
+    border-bottom:3px solid transparent; transition:color .15s, border-color .15s;
+  }
+  .tabbtn.active{ color:var(--gold); border-color:var(--gold); }
+  .tabbtn:hover{ color:var(--text); }
+
+  .tabpanel{ display:none; }
+  .tabpanel.active{ display:block; }
+
+  /* SECTION LABEL */
+  .section-label{
+    font-family:'Sora',sans-serif; font-weight:800; font-size:1.18rem;
+    letter-spacing:0.01em; margin:36px 0 16px; display:flex; align-items:center; gap:10px;
+  }
+  .section-label::before{ content:''; width:6px; height:22px; background:var(--gold); border-radius:3px; display:inline-block; }
+
+  /* CONTROL PANEL */
+  .panel{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius);
+    padding:22px; margin-top:0;
+  }
+  .grid-controls{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:16px 18px;
+  }
+  @media (max-width:560px){ .grid-controls{ grid-template-columns:1fr; } }
+  .field label{
+    display:block; font-family:'Sora',sans-serif; font-weight:700; font-size:1.02rem;
+    color:var(--gold); margin-bottom:8px;
+  }
+  .field small{ display:block; font-weight:500; font-family:'Inter',sans-serif; font-size:0.78rem; color:var(--text-muted); margin-top:6px; }
+  input[type=text], input[type=number], input[type=date], input[type=email], select{
+    width:100%; background:var(--card); border:1px solid var(--border-soft); color:var(--text);
+    padding:13px 14px; border-radius:10px; font-size:1rem; font-family:'Inter',sans-serif;
+    font-weight:600; outline:none; transition:border-color .15s, background .15s;
+  }
+  input:focus, select:focus{ border-color:var(--gold); background:var(--card-hover); }
+  select{ appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='10'><path d='M1 1l6 7 6-7' stroke='%23e8a94d' stroke-width='2' fill='none'/></svg>");
+    background-repeat:no-repeat; background-position:right 14px center; padding-right:36px;
+  }
+  .field.hidden{ display:none; }
+  .mode-badge{
+    display:inline-block; font-family:'Sora',sans-serif; font-weight:700; font-size:0.72rem;
+    text-transform:uppercase; letter-spacing:0.05em; background:var(--teal-soft); color:var(--teal);
+    border:1px solid rgba(52,214,196,0.35); border-radius:999px; padding:4px 12px; margin-left:10px; vertical-align:middle;
+  }
+  .btn-row{ display:flex; gap:12px; margin-top:22px; flex-wrap:wrap; align-items:center; }
+  button{
+    font-family:'Sora',sans-serif; font-weight:700; font-size:0.98rem; cursor:pointer;
+    border:none; border-radius:10px; padding:14px 22px; transition:transform .12s, filter .15s;
+  }
+  button:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--gold); color:#1a1204; }
+  .btn-primary:hover{ filter:brightness(1.08); }
+  .btn-ghost{ background:transparent; color:var(--text-muted); border:1px solid var(--border-soft); }
+  .btn-ghost:hover{ color:var(--text); border-color:var(--gold); }
+  .btn-share{ background:var(--teal-soft); color:var(--teal); border:1px solid rgba(52,214,196,0.35); }
+  .btn-share:hover{ background:rgba(52,214,196,0.22); }
+  .btn-danger{ background:transparent; color:var(--danger); border:1px solid rgba(232,104,127,0.4); }
+  .btn-danger:hover{ background:rgba(232,104,127,0.12); }
+
+  /* SUMMARY CARDS */
+  .cards{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:18px; }
+  @media (max-width:700px){ .cards{ grid-template-columns:repeat(2,1fr); } }
+  .card{ background:var(--card); border:1px solid var(--border-soft); border-radius:14px; padding:18px 16px; }
+  .card .label{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); font-weight:700; margin-bottom:8px; }
+  .card .value{ font-family:'Sora',sans-serif; font-weight:800; font-size:1.5rem; color:var(--text); }
+  .card.gold .value{ color:var(--gold); }
+  .card.teal .value{ color:var(--teal); }
+
+  /* PROGRESS BAR */
+  .progress-outer{ margin-top:18px; background:var(--card); border-radius:999px; height:14px; overflow:hidden; border:1px solid var(--border-soft); }
+  .progress-inner{ height:100%; background:linear-gradient(90deg, var(--teal), var(--gold)); width:0%; transition:width .4s ease; }
+  .progress-caption{ display:flex; justify-content:space-between; margin-top:8px; font-size:0.85rem; color:var(--text-muted); font-weight:600; }
+
+  /* ISLAND GRID (weeks) */
+  .islands-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(52px,1fr)); gap:9px; margin-top:6px;
+  }
+  .island{
+    aspect-ratio:1/1; border-radius:12px; background:var(--card); border:1.5px solid var(--border-soft);
+    display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif; font-weight:700;
+    font-size:0.82rem; color:var(--text-muted); cursor:pointer; user-select:none; transition:all .15s;
+    position:relative;
+  }
+  .island:hover{ border-color:var(--gold); }
+  .island.done{ background:var(--gold-soft); border-color:var(--gold); color:var(--gold); }
+  .island.done::after{ content:'✓'; position:absolute; top:3px; right:5px; font-size:0.6rem; }
+
+  /* TABLE */
+  .table-wrap{ overflow-x:auto; border-radius:14px; border:1px solid var(--border-soft); margin-top:8px; }
+  table{ width:100%; border-collapse:collapse; min-width:520px; }
+  thead th{
+    font-family:'Sora',sans-serif; font-weight:700; font-size:0.82rem; text-transform:uppercase; letter-spacing:0.04em;
+    color:var(--gold); background:var(--panel); text-align:left; padding:12px 14px; position:sticky; top:0;
+  }
+  tbody td{ padding:11px 14px; font-size:0.92rem; border-top:1px solid var(--border-soft); color:var(--text); }
+  tbody tr:nth-child(even){ background:rgba(255,255,255,0.015); }
+  tbody tr.row-done{ background:rgba(232,169,77,0.06); }
+  td.num{ font-variant-numeric:tabular-nums; font-weight:600; }
+  .chk{ width:20px; height:20px; accent-color:var(--gold); cursor:pointer; }
+
+  /* METODOLOGIA */
+  .method-block{ background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius); padding:24px; margin-bottom:18px; }
+  .method-block h3{ font-family:'Sora',sans-serif; font-weight:800; color:var(--gold); font-size:1.1rem; margin:0 0 12px; }
+  .method-block p{ color:var(--text); line-height:1.7; font-size:0.96rem; margin:0 0 10px; }
+  .method-block ul{ margin:0; padding-left:20px; color:var(--text); line-height:1.8; font-size:0.95rem; }
+  .example-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+  @media (max-width:560px){ .example-grid{ grid-template-columns:repeat(2,1fr); } }
+  .ex-card{ background:var(--card); border:1px solid var(--border-soft); border-radius:12px; padding:12px; text-align:center; }
+  .ex-card .ex-week{ font-size:0.75rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; letter-spacing:0.05em; }
+  .ex-card .ex-valor{ font-family:'Sora',sans-serif; font-weight:800; color:var(--gold); font-size:1.15rem; margin:6px 0 2px; }
+  .ex-card .ex-saldo{ font-size:0.78rem; color:var(--teal); font-weight:700; }
+
+  /* LOGIN */
+  .login-card{ background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius); padding:26px; max-width:480px; margin:0 auto; }
+  .login-note{ font-size:0.85rem; color:var(--text-muted); line-height:1.6; margin-top:14px; }
+  .session-badge{
+    display:flex; align-items:center; justify-content:space-between; background:var(--gold-soft);
+    border:1px solid var(--gold); border-radius:12px; padding:16px 18px; margin-bottom:18px;
+  }
+  .session-badge .who{ font-family:'Sora',sans-serif; font-weight:800; color:var(--gold); }
+  .session-badge .who small{ display:block; font-weight:500; color:var(--text-muted); font-family:'Inter',sans-serif; font-size:0.78rem; margin-top:3px; }
+
+  /* SAVE STATUS */
+  .save-hint{ font-size:0.8rem; color:var(--text-muted); margin-top:10px; display:flex; align-items:center; gap:8px; }
+  .save-dot{ width:8px; height:8px; border-radius:50%; background:var(--text-muted); transition:background .2s; }
+  .save-dot.ok{ background:var(--teal); }
+  .save-dot.busy{ background:var(--gold); }
+
+  footer{ text-align:center; color:var(--text-muted); font-size:0.82rem; margin-top:40px; line-height:1.7; }
+  footer b{ color:var(--gold); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Desafio do Ano · Autor Janecas Fortes</p>
+    <h1>Desafio das <span>52 Semanas</span> a Poupar</h1>
+    <p class="hero-sub">Cria o hábito de poupar de forma criativa: define um valor semanal, acompanha o teu saldo a crescer semana após semana, e desafia amigos e colegas a fazer o mesmo.</p>
+    <div class="tabnav">
+      <button class="tabbtn active" data-tab="desafio">Desafio</button>
+      <button class="tabbtn" data-tab="metodologia">Metodologia</button>
+      <button class="tabbtn" data-tab="login">Login</button>
+    </div>
+  </div>
+  <svg class="islands-svg" width="220" height="140" viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="30" cy="100" r="14" fill="#34d6c4" opacity="0.25"/>
+    <circle cx="70" cy="120" r="9" fill="#e8a94d" opacity="0.3"/>
+    <circle cx="110" cy="90" r="20" fill="#34d6c4" opacity="0.18"/>
+    <circle cx="160" cy="115" r="12" fill="#e8a94d" opacity="0.25"/>
+    <circle cx="195" cy="80" r="16" fill="#34d6c4" opacity="0.2"/>
+  </svg>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= TAB: DESAFIO ================= -->
+  <div class="tabpanel active" id="tab-desafio">
+
+    <div class="section-label">Configurar o Desafio</div>
+    <div class="panel">
+      <div class="grid-controls">
+        <div class="field">
+          <label for="participantName">Nome do Participante</label>
+          <input type="text" id="participantName" placeholder="Ex: Janecas Fortes">
+        </div>
+        <div class="field">
+          <label for="currency">Moeda</label>
+          <select id="currency">
+            <option value="ESC">Escudo Cabo-verdiano (ESC)</option>
+            <option value="EUR">Euro (€)</option>
+            <option value="USD">Dólar (US$)</option>
+            <option value="BRL">Real (R$)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="savingsMode">Modo de Poupança</label>
+          <select id="savingsMode">
+            <option value="linear">Crescente Clássico (semana × valor)</option>
+            <option value="fixo">Fixo (mesmo valor toda a semana)</option>
+            <option value="decrescente">Decrescente (começa alto, termina baixo)</option>
+            <option value="aleatorio">Aleatório Criativo (surpresa cada semana)</option>
+            <option value="percentagem">Percentagem do Rendimento</option>
+          </select>
+          <small>Escolhe a forma como o valor de cada semana é calculado — o saldo acumulado segue sempre a soma real das semanas já cumpridas.</small>
+        </div>
+        <div class="field" id="fieldBaseValue">
+          <label for="baseValue">Valor Base Semanal a Poupar</label>
+          <input type="number" id="baseValue" min="1" step="1" value="5">
+          <small id="baseValueHint">Cada semana poupa-se (nº da semana × valor base). Ex: semana 1 = valor base; semana 2 = 2× valor base.</small>
+        </div>
+        <div class="field hidden" id="fieldMaxValue">
+          <label for="maxValue">Valor Máximo Semanal</label>
+          <input type="number" id="maxValue" min="1" step="1" value="50">
+          <small>Cada semana recebe um valor aleatório entre o valor base e este máximo.</small>
+        </div>
+        <div class="field hidden" id="fieldIncome">
+          <label for="incomeValue">Rendimento Mensal</label>
+          <input type="number" id="incomeValue" min="0" step="1" value="30000">
+        </div>
+        <div class="field hidden" id="fieldPercent">
+          <label for="percentValue">Percentagem a Poupar (%)</label>
+          <input type="number" id="percentValue" min="0.5" max="100" step="0.5" value="5">
+          <small>Poupança semanal = (rendimento mensal × percentagem) ÷ 4.</small>
+        </div>
+        <div class="field">
+          <label for="startDate">Data de Início</label>
+          <input type="date" id="startDate">
+        </div>
+        <div class="field">
+          <label for="endDate">Data Final</label>
+          <input type="date" id="endDate">
+          <small>O nº de semanas do desafio é calculado automaticamente entre as duas datas.</small>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="applyBtn">Aplicar / Recalcular</button>
+        <button class="btn-ghost hidden" id="regenBtn">Gerar Novos Valores Aleatórios</button>
+        <button class="btn-share" id="shareBtn">Partilhar Desafio</button>
+        <button class="btn-ghost" id="resetBtn">Reiniciar Progresso</button>
+      </div>
+      <p class="save-hint"><span class="save-dot" id="saveDot"></span><span id="saveHintText">O teu progresso fica guardado neste dispositivo.</span></p>
+    </div>
+
+    <div class="section-label">O Teu Progresso</div>
+    <div class="cards">
+      <div class="card gold">
+        <div class="label">Meta Total</div>
+        <div class="value" id="cardTotal">—</div>
+      </div>
+      <div class="card teal">
+        <div class="label">Já Poupado</div>
+        <div class="value" id="cardSaved">—</div>
+      </div>
+      <div class="card">
+        <div class="label">Semanas</div>
+        <div class="value" id="cardWeeks">—</div>
+      </div>
+      <div class="card">
+        <div class="label">Progresso</div>
+        <div class="value" id="cardPct">—</div>
+      </div>
+    </div>
+    <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+    <div class="progress-caption">
+      <span id="progressLeftLabel">0 de 0 semanas concluídas</span>
+      <span id="progressRightLabel">Faltam —</span>
+    </div>
+
+    <div class="section-label">Mapa das Semanas (toca para marcar)</div>
+    <div class="islands-grid" id="islandsGrid"></div>
+
+    <div class="section-label">Tabela Detalhada</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>✓</th><th>Semana</th><th>Mês</th><th>Data</th><th>Valor da Semana</th><th>Saldo Acumulado</th></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= TAB: METODOLOGIA ================= -->
+  <div class="tabpanel" id="tab-metodologia">
+    <div class="section-label">Como Funciona o Desafio</div>
+    <div class="method-block">
+      <h3>Objetivo Principal</h3>
+      <p>Criar o "defeito" de poupar — um hábito automático e progressivo — para gerar uma pequena reserva ou renda extra ao longo do ano, que possa mais tarde possibilitar um investimento.</p>
+    </div>
+    <div class="method-block">
+      <h3>A Regra Base <span class="mode-badge">Crescente Clássico</span></h3>
+      <p>Define-se um <b style="color:var(--gold)">valor base semanal</b>. A cada semana que passa, o valor a poupar aumenta em função do número da semana, e é somado ao saldo acumulado da semana anterior:</p>
+      <ul>
+        <li><b>Valor da semana</b> = número da semana × valor base</li>
+        <li><b>Saldo acumulado</b> = saldo da semana anterior + valor da semana atual</li>
+      </ul>
+      <p>Com um valor base de 5, o percurso das primeiras semanas fica assim:</p>
+      <div class="example-grid" id="exampleGrid"></div>
+    </div>
+    <div class="method-block">
+      <h3>Modos Criativos de Poupança</h3>
+      <p>Este desafio já não é apenas o modelo clássico crescente — podes escolher entre 5 formas diferentes de poupar, consoante o teu perfil e objetivo:</p>
+      <ul>
+        <li><b style="color:var(--gold)">Crescente Clássico</b> — o modelo original: o valor cresce a cada semana (semana × valor base). Ideal para quem quer começar devagar e terminar forte.</li>
+        <li><b style="color:var(--gold)">Fixo</b> — o mesmo valor todas as semanas. Simples e previsível, bom para orçamentos apertados.</li>
+        <li><b style="color:var(--gold)">Decrescente</b> — o inverso do clássico: começa alto e termina baixo. Aproveita a motivação inicial e alivia o esforço perto do fim.</li>
+        <li><b style="color:var(--gold)">Aleatório Criativo</b> — cada semana recebe um valor surpresa entre o valor base e o valor máximo definido. Transforma a poupança num jogo, evitando a monotonia.</li>
+        <li><b style="color:var(--gold)">Percentagem do Rendimento</b> — poupa-se sempre a mesma fatia do teu rendimento mensal (rendimento × percentagem ÷ 4 por semana), adaptando-se automaticamente a quem ganha mais ou menos.</li>
+      </ul>
+    </div>
+    <div class="method-block">
+      <h3>Pontos de Atenção</h3>
+      <ul>
+        <li>Os valores por defeito são apenas exemplos — cada participante deve escolher o modo e os valores que se adequam à sua realidade financeira.</li>
+        <li>É importante ter atenção ao valor que será retido semanal e mensalmente, para que o desafio seja sustentável até ao fim.</li>
+        <li>O número de semanas do desafio não precisa de ser exatamente 52 — ajusta a Data de Início e a Data Final na aba "Desafio" conforme o teu plano.</li>
+        <li>Marca cada semana como concluída no mapa de semanas ou na tabela para acompanhares o teu progresso real face à meta.</li>
+        <li>Mudar o modo ou os valores a meio do desafio recalcula os valores das semanas ainda não concluídas — as semanas já marcadas mantêm o valor com que foram poupadas.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ================= TAB: LOGIN ================= -->
+  <div class="tabpanel" id="tab-login">
+    <div class="section-label">A Tua Conta</div>
+
+    <div id="sessionActiveArea" style="display:none;">
+      <div class="session-badge">
+        <div class="who">Sessão iniciada<br><small id="sessionWhoText"></small></div>
+        <button class="btn-danger" id="logoutBtn">Sair</button>
+      </div>
+      <p class="login-note">A sessão personaliza o desafio com o teu nome nos cartões e na mensagem de partilha. Os dados ficam guardados apenas neste dispositivo/navegador.</p>
+    </div>
+
+    <div id="loginFormArea">
+      <div class="login-card">
+        <div class="field" style="margin-bottom:14px;">
+          <label for="loginName">Nome</label>
+          <input type="text" id="loginName" placeholder="O teu nome">
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label for="loginEmail">Email (opcional)</label>
+          <input type="email" id="loginEmail" placeholder="nome@exemplo.com">
+        </div>
+        <button class="btn-primary" id="loginBtn" style="width:100%;">Entrar</button>
+        <p class="login-note">Este é um login simples local, sem servidor externo: serve apenas para guardar o teu nome e personalizar este desafio neste dispositivo. Não é necessária palavra-passe e nenhum dado é partilhado com terceiros.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Desafio inspirado no modelo original de poupança semanal de <b>Janecas Fortes</b>.<br>
+    Cria o teu próprio ritmo, poupa de forma criativa e convida quem quiseres a juntar-se ao desafio.
+  </footer>
+</div>
+
+<script>
+const monthsPT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const currencySymbols = { ESC:'$', EUR:'€', USD:'US$', BRL:'R$' };
+const STORAGE_KEY = 'desafio52:state';
+
+let state = {
+  participantName:'',
+  currency:'ESC',
+  savingsMode:'linear',
+  baseValue:5,
+  maxValue:50,
+  incomeValue:30000,
+  percentValue:5,
+  startDate:'',
+  endDate:'',
+  progress:{},
+  frozenValues:{},
+  randomValues:{},
+  session:null
+};
+
+let storageWorks = true;   // becomes false if window.storage isn't usable here
+let saveTimer = null;
+
+/* ---------- helpers ---------- */
+function fmt(n){ return Math.round(n).toLocaleString('pt-PT'); }
+function currencyLabel(){
+  const sym = currencySymbols[state.currency] || state.currency;
+  return state.currency === 'ESC' ? (n)=> fmt(n)+' '+sym : (n)=> sym+' '+fmt(n);
+}
+function addDays(dateStr, days){
+  const d = new Date(dateStr+'T00:00:00');
+  d.setDate(d.getDate()+days);
+  return d;
+}
+function toISO(d){ return d.toISOString().slice(0,10); }
+function defaultDates(){
+  const today = new Date();
+  const start = toISO(today);
+  const end = new Date(today);
+  end.setDate(end.getDate()+52*7);
+  return { start, end: toISO(end) };
+}
+function computeWeekCount(){
+  const start = new Date(state.startDate+'T00:00:00');
+  const end = new Date(state.endDate+'T00:00:00');
+  let diffDays = Math.round((end-start)/86400000);
+  if(diffDays < 7) diffDays = 7;
+  let weeks = Math.round(diffDays/7);
+  weeks = Math.max(1, Math.min(weeks, 208));
+  return weeks;
+}
+function seededRandom(seed){
+  // small deterministic PRNG so a given week+seed always yields the same "random" value until regenerated
+  let x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+function computeRawValue(mode, i, n, base, maxVal, income, pct, weekSeedOffset){
+  switch(mode){
+    case 'fixo': return base;
+    case 'decrescente': return (n - i + 1) * base;
+    case 'aleatorio': {
+      const r = seededRandom(i * 7.13 + weekSeedOffset);
+      const lo = Math.min(base, maxVal), hi = Math.max(base, maxVal);
+      return Math.max(1, Math.round((lo + r*(hi-lo)) / 5) * 5);
+    }
+    case 'percentagem': return Math.round((Number(income)||0) * (Number(pct)||0) / 100 / 4);
+    case 'linear':
+    default: return i * base;
+  }
+}
+function buildData(){
+  const n = computeWeekCount();
+  const base = Number(state.baseValue) || 0;
+  const maxVal = Number(state.maxValue) || base;
+  const income = Number(state.incomeValue) || 0;
+  const pct = Number(state.percentValue) || 0;
+  const seedOffset = state.randomSeedOffset || 0;
+  const rows = [];
+  let saldo = 0;
+  for(let i=1;i<=n;i++){
+    let valor;
+    if(state.progress[i] && state.frozenValues[i] !== undefined){
+      // week already marked as done earlier: keep the value it was completed with
+      valor = state.frozenValues[i];
+    }else{
+      valor = computeRawValue(state.savingsMode, i, n, base, maxVal, income, pct, seedOffset);
+    }
+    saldo += valor;
+    const wd = addDays(state.startDate, (i-1)*7);
+    rows.push({ week:i, month: monthsPT[wd.getMonth()] + ' ' + wd.getFullYear(), date: wd, valor, saldo });
+  }
+  return rows;
+}
+
+/* ---------- storage (robust, debounced, never throws visibly) ---------- */
+function setSaveStatus(mode){
+  const dot = document.getElementById('saveDot');
+  const text = document.getElementById('saveHintText');
+  if(!dot) return;
+  dot.classList.remove('ok','busy');
+  if(mode==='busy'){ dot.classList.add('busy'); text.textContent = 'A guardar…'; }
+  else if(mode==='ok'){ dot.classList.add('ok'); text.textContent = 'Progresso guardado neste dispositivo.'; }
+  else if(mode==='local'){ text.textContent = 'A funcionar apenas nesta sessão (o guardar automático não está disponível agora).'; }
+  else { text.textContent = 'O teu progresso fica guardado neste dispositivo.'; }
+}
+
+function scheduleSave(){
+  if(saveTimer) clearTimeout(saveTimer);
+  setSaveStatus('busy');
+  saveTimer = setTimeout(persistState, 500);
+}
+
+async function persistState(){
+  if(!storageWorks) { setSaveStatus('local'); return; }
+  try{
+    const payload = JSON.stringify({
+      participantName: state.participantName,
+      currency: state.currency,
+      savingsMode: state.savingsMode,
+      baseValue: state.baseValue,
+      maxValue: state.maxValue,
+      incomeValue: state.incomeValue,
+      percentValue: state.percentValue,
+      startDate: state.startDate,
+      endDate: state.endDate,
+      progress: state.progress,
+      frozenValues: state.frozenValues,
+      randomSeedOffset: state.randomSeedOffset,
+      session: state.session
+    });
+    const result = await window.storage.set(STORAGE_KEY, payload, false);
+    if(!result){ throw new Error('sem resultado'); }
+    setSaveStatus('ok');
+  }catch(e){
+    // Never let this surface as an uncaught error. Degrade quietly.
+    console.warn('Não foi possível guardar automaticamente (a continuar apenas nesta sessão):', e);
+    storageWorks = false;
+    setSaveStatus('local');
+  }
+}
+
+async function loadState(){
+  const d = defaultDates();
+  state.startDate = d.start;
+  state.endDate = d.end;
+  try{
+    const res = await window.storage.get(STORAGE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      Object.assign(state, parsed);
+    }
+  }catch(e){
+    // key may simply not exist yet, or storage may be unavailable in this context
+    console.warn('Sem estado guardado anteriormente (ou storage indisponível):', e);
+  }
+}
+
+/* ---------- rendering ---------- */
+function writeStateIntoForm(){
+  document.getElementById('participantName').value = state.participantName || '';
+  document.getElementById('currency').value = state.currency || 'ESC';
+  document.getElementById('savingsMode').value = state.savingsMode || 'linear';
+  document.getElementById('baseValue').value = state.baseValue || 5;
+  document.getElementById('maxValue').value = state.maxValue || 50;
+  document.getElementById('incomeValue').value = state.incomeValue || 30000;
+  document.getElementById('percentValue').value = state.percentValue || 5;
+  document.getElementById('startDate').value = state.startDate;
+  document.getElementById('endDate').value = state.endDate;
+  updateModeFieldVisibility();
+}
+function readFormIntoState(){
+  state.participantName = document.getElementById('participantName').value.trim();
+  state.currency = document.getElementById('currency').value;
+  state.savingsMode = document.getElementById('savingsMode').value;
+  state.baseValue = Number(document.getElementById('baseValue').value) || 1;
+  state.maxValue = Number(document.getElementById('maxValue').value) || state.baseValue;
+  state.incomeValue = Number(document.getElementById('incomeValue').value) || 0;
+  state.percentValue = Number(document.getElementById('percentValue').value) || 0;
+  state.startDate = document.getElementById('startDate').value;
+  state.endDate = document.getElementById('endDate').value;
+}
+function updateModeFieldVisibility(){
+  const mode = document.getElementById('savingsMode').value;
+  const show = (id, cond)=> document.getElementById(id).classList.toggle('hidden', !cond);
+  show('fieldBaseValue', mode==='linear' || mode==='fixo' || mode==='decrescente' || mode==='aleatorio');
+  show('fieldMaxValue', mode==='aleatorio');
+  show('fieldIncome', mode==='percentagem');
+  show('fieldPercent', mode==='percentagem');
+  document.getElementById('regenBtn').classList.toggle('hidden', mode!=='aleatorio');
+  const hint = document.getElementById('baseValueHint');
+  if(mode==='fixo') hint.textContent = 'Este valor é poupado todas as semanas, sem variação.';
+  else if(mode==='decrescente') hint.textContent = 'A primeira semana poupa mais; o valor desce a cada semana seguinte.';
+  else if(mode==='aleatorio') hint.textContent = 'Valor mínimo do intervalo aleatório de cada semana.';
+  else hint.textContent = 'Cada semana poupa-se (nº da semana × valor base). Ex: semana 1 = valor base; semana 2 = 2× valor base.';
+}
+
+function renderExampleGrid(){
+  const grid = document.getElementById('exampleGrid');
+  const cur = (n)=> fmt(n)+' ESC';
+  let saldo = 0;
+  const html = [];
+  for(let i=1;i<=4;i++){
+    const valor = i*5;
+    saldo += valor;
+    html.push(`<div class="ex-card"><div class="ex-week">Semana ${i}</div><div class="ex-valor">${cur(valor)}</div><div class="ex-saldo">Saldo: ${cur(saldo)}</div></div>`);
+  }
+  grid.innerHTML = html.join('');
+}
+
+function renderSession(){
+  const activeArea = document.getElementById('sessionActiveArea');
+  const formArea = document.getElementById('loginFormArea');
+  if(state.session && state.session.name){
+    activeArea.style.display = 'block';
+    formArea.style.display = 'none';
+    document.getElementById('sessionWhoText').textContent = state.session.name + (state.session.email ? ' · '+state.session.email : '');
+  }else{
+    activeArea.style.display = 'none';
+    formArea.style.display = 'block';
+  }
+}
+
+function render(){
+  const rows = buildData();
+  const cur = currencyLabel();
+  const total = rows.length ? rows[rows.length-1].saldo : 0;
+
+  document.getElementById('cardTotal').textContent = cur(total);
+  document.getElementById('cardWeeks').textContent = rows.length;
+
+  let savedTotal = 0, doneCount = 0;
+  rows.forEach(r=>{ if(state.progress[r.week]){ savedTotal += r.valor; doneCount++; } });
+  document.getElementById('cardSaved').textContent = cur(savedTotal);
+  const pct = rows.length ? Math.round((doneCount/rows.length)*100) : 0;
+  document.getElementById('cardPct').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLeftLabel').textContent = doneCount + ' de ' + rows.length + ' semanas concluídas';
+  document.getElementById('progressRightLabel').textContent = 'Faltam ' + (rows.length-doneCount) + ' semanas';
+
+  const grid = document.getElementById('islandsGrid');
+  grid.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  rows.forEach(r=>{
+    const el = document.createElement('div');
+    el.className = 'island' + (state.progress[r.week] ? ' done' : '');
+    el.textContent = r.week;
+    el.title = r.month + ' · ' + cur(r.valor);
+    el.addEventListener('click', ()=>{
+      const nowDone = !state.progress[r.week];
+      state.progress[r.week] = nowDone;
+      if(nowDone){ state.frozenValues[r.week] = r.valor; }
+      else{ delete state.frozenValues[r.week]; }
+      scheduleSave();
+      render();
+    });
+    frag.appendChild(el);
+  });
+  grid.appendChild(frag);
+
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  const tfrag = document.createDocumentFragment();
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    if(state.progress[r.week]) tr.className='row-done';
+    tr.innerHTML = `
+      <td><input type="checkbox" class="chk" ${state.progress[r.week] ? 'checked' : ''} data-week="${r.week}"></td>
+      <td class="num">${r.week}</td>
+      <td>${r.month}</td>
+      <td>${r.date.toLocaleDateString('pt-PT')}</td>
+      <td class="num">${cur(r.valor)}</td>
+      <td class="num">${cur(r.saldo)}</td>
+    `;
+    tfrag.appendChild(tr);
+  });
+  tbody.appendChild(tfrag);
+  tbody.querySelectorAll('.chk').forEach(cb=>{
+    cb.addEventListener('change', (e)=>{
+      const wk = e.target.getAttribute('data-week');
+      const nowDone = e.target.checked;
+      state.progress[wk] = nowDone;
+      const rowMatch = rows.find(rr=>String(rr.week)===String(wk));
+      if(nowDone && rowMatch){ state.frozenValues[wk] = rowMatch.valor; }
+      else{ delete state.frozenValues[wk]; }
+      scheduleSave();
+      render();
+    });
+  });
+
+  renderSession();
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpanel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------- desafio tab events ---------- */
+document.getElementById('applyBtn').addEventListener('click', ()=>{
+  readFormIntoState();
+  scheduleSave();
+  render();
+});
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(confirm('Tens a certeza que queres reiniciar todo o progresso marcado? Esta ação não pode ser desfeita.')){
+    state.progress = {};
+    state.frozenValues = {};
+    scheduleSave();
+    render();
+  }
+});
+document.getElementById('shareBtn').addEventListener('click', ()=>{
+  readFormIntoState();
+  const rows = buildData();
+  const total = rows.length ? rows[rows.length-1].saldo : 0;
+  const cur = currencyLabel();
+  const name = state.participantName ? state.participantName : (state.session && state.session.name) || 'Eu';
+  const msg = `${name} lançou-te o Desafio das 52 Semanas a Poupar! 💰\n\nValor base semanal: ${cur(state.baseValue)}\nDuração: ${rows.length} semanas\nMeta total: ${cur(total)}\n\nEntra também e cria o hábito de poupar de forma criativa!`;
+  const url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  window.open(url, '_blank');
+});
+document.getElementById('savingsMode').addEventListener('change', ()=>{
+  updateModeFieldVisibility();
+  readFormIntoState();
+  scheduleSave();
+  render();
+});
+document.getElementById('regenBtn').addEventListener('click', ()=>{
+  state.randomSeedOffset = Math.random()*1000;
+  scheduleSave();
+  render();
+});
+document.getElementById('startDate').addEventListener('change', ()=>{ readFormIntoState(); scheduleSave(); render(); });
+document.getElementById('endDate').addEventListener('change', ()=>{ readFormIntoState(); scheduleSave(); render(); });
+
+/* ---------- login tab events ---------- */
+document.getElementById('loginBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('loginName').value.trim();
+  const email = document.getElementById('loginEmail').value.trim();
+  if(!name){ alert('Indica pelo menos o teu nome para entrar.'); return; }
+  state.session = { name, email, since: new Date().toISOString() };
+  if(!state.participantName) state.participantName = name;
+  writeStateIntoForm();
+  scheduleSave();
+  render();
+});
+document.getElementById('logoutBtn').addEventListener('click', ()=>{
+  state.session = null;
+  document.getElementById('loginName').value = '';
+  document.getElementById('loginEmail').value = '';
+  scheduleSave();
+  render();
+});
+
+/* ---------- init ---------- */
+(async function init(){
+  await loadState();
+  writeStateIntoForm();
+  renderExampleGrid();
+  render();
+})();
+</script>
+</body>
+</html>
